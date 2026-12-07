@@ -1,113 +1,164 @@
 <!DOCTYPE html>
 <html lang="mr">
 <head>
-  <title>Sakshi's To-Do App</title>
+  <title>Sakshi's Multi-Alarm Talking Clock</title>
   <style>
     body {
       font-family: Arial, sans-serif;
-      background-color: #eef2f3;
+      background-color: #1e272e;
+      color: white;
       display: flex;
       justify-content: center;
-      margin-top: 60px;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
     }
-    .box {
-      background: white;
-      padding: 25px;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      width: 350px;
-    }
-    h2 {
+    .clock-box {
+      background: #2f3640;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
       text-align: center;
-      color: #2c3e50;
+      width: 360px;
     }
-    .input-group {
+    .time-display {
+      font-size: 42px;
+      font-weight: bold;
+      color: #00a8ff;
+      margin: 15px 0;
+      letter-spacing: 2px;
+    }
+    .input-row {
       display: flex;
       gap: 10px;
+      justify-content: center;
+      margin-bottom: 15px;
     }
-    input {
-      flex: 1;
+    input[type="time"] {
       padding: 10px;
-      border: 1px solid #ccc;
+      font-size: 16px;
       border-radius: 5px;
+      border: none;
+      flex: 1;
     }
     button {
       padding: 10px 15px;
-      background-color: #27ae60;
-      color: white;
+      font-size: 15px;
       border: none;
       border-radius: 5px;
       cursor: pointer;
     }
+    .set-btn { background-color: #4cd137; color: white; font-weight: bold; }
+    .stop-btn { background-color: #e84118; color: white; width: 100%; margin-top: 10px; }
     ul {
-      list-style-type: none;
+      list-style: none;
       padding: 0;
-      margin-top: 20px;
+      margin-top: 15px;
+      text-align: left;
     }
     li {
-      background: #f9f9f9;
-      padding: 10px;
+      background: #353b48;
+      padding: 10px 15px;
       margin-bottom: 8px;
       border-radius: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-left: 4px solid #3498db;
+      border-left: 4px solid #fbc531;
     }
-    .delete-btn {
-      background-color: #e74c3c;
+    .del-btn {
+      background-color: #e84118;
+      color: white;
       padding: 5px 10px;
       font-size: 12px;
     }
+    #status { color: #fbc531; font-size: 14px; margin-top: 10px; }
   </style>
 </head>
 <body>
 
-  <div class="box">
-    <h2>My daily work</h2>
-    <div class="input-group">
-      <input type="text" id="taskInput" placeholder="Type new work...">
-      <button onclick="addTask()">Add</button>
+  <div class="clock-box">
+    <h2>⏰ Multi-Alarm Clock</h2>
+    <div class="time-display" id="clock">00:00:00</div>
+    
+    <div class="input-row">
+      <input type="time" id="alarmTime">
+      <button class="set-btn" onclick="addAlarm()">+ Add</button>
     </div>
-    <ul id="taskList"></ul>
+
+    <ul id="alarmList"></ul>
+
+    <button class="stop-btn" onclick="stopSound()">🔕 Stop the sound</button>
+    <p id="status">Add multy time</p>
   </div>
 
   <script>
-    let kameList = JSON.parse(localStorage.getItem("sakshiTasks")) || [];
+    let alarmsList = [];
+    let shevatchaVajlelaMin = "";
 
-    function renderTasks() {
-      let ul = document.getElementById("taskList");
+    setInterval(function() {
+      let aata = new Date();
+      let tas = String(aata.getHours()).padStart(2, '0');
+      let min = String(aata.getMinutes()).padStart(2, '0');
+      let sec = String(aata.getSeconds()).padStart(2, '0');
+
+      document.getElementById("clock").innerText = tas + ":" + min + ":" + sec;
+
+      let sadhyachiVel = tas + ":" + min;
+
+      // लिस्टमध्ये सध्याची वेळ आहे का ते तपासणे
+      if (alarmsList.includes(sadhyachiVel) && sec === "00" && shevatchaVajlelaMin !== sadhyachiVel) {
+        shevatchaVajlelaMin = sadhyachiVel;
+        bolunSang(tas, min);
+      }
+    }, 1000);
+
+    function addAlarm() {
+      let input = document.getElementById("alarmTime").value;
+      if (input === "") {
+        alert("Please choose the time!");
+        return;
+      }
+      if (alarmsList.includes(input)) {
+        alert("Already set the time!");
+        return;
+      }
+
+      alarmsList.push(input);
+      alarmsList.sort(); // वेळेनुसार क्रमाने लावणे
+      renderAlarms();
+    }
+
+    function renderAlarms() {
+      let ul = document.getElementById("alarmList");
       ul.innerHTML = "";
 
-      kameList.forEach(function(kam, index) {
+      alarmsList.forEach(function(vel, index) {
         let li = document.createElement("li");
-        li.innerHTML = '<span>' + kam + '</span> <button class="delete-btn" onclick="deleteTask(' + index + ')">Delete</button>';
+        li.innerHTML = '<span>⏰ ' + vel + '</span> <button class="del-btn" onclick="deleteAlarm(' + index + ')">Delete</button>';
         ul.appendChild(li);
       });
     }
 
-    function addTask() {
-      let input = document.getElementById("taskInput");
-      let taskText = input.value.trim();
-
-      if (taskText === "") {
-        alert("Please type any work!");
-        return;
-      }
-
-      kameList.push(taskText);
-      localStorage.setItem("sakshiTasks", JSON.stringify(kameList));
-      input.value = "";
-      renderTasks();
+    function deleteAlarm(index) {
+      alarmsList.splice(index, 1);
+      renderAlarms();
     }
 
-    function deleteTask(index) {
-      kameList.splice(index, 1);
-      localStorage.setItem("sakshiTasks", JSON.stringify(kameList));
-      renderTasks();
+    function bolunSang(tas, min) {
+      document.getElementById("status").innerText = "🔔 Sound of Alarm (" + tas + ":" + min + ")";
+      let sandesh = "Sakshi, utha! ata " + tas + " vajun " + min + " minite zale aahet!";
+      
+      let bolne = new SpeechSynthesisUtterance(sandesh);
+      bolne.lang = "hi-IN";
+      bolne.rate = 0.9;
+      window.speechSynthesis.speak(bolne);
     }
 
-    renderTasks();
+    function stopSound() {
+      window.speechSynthesis.cancel();
+      document.getElementById("status").innerText = "Stop the sound.";
+    }
   </script>
 
 </body>
