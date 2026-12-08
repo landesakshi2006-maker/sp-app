@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <title>Sakshi's To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef2f3;
+      display: flex;
+      justify-content: center;
+      margin-top: 60px;
+    }
+    .box {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+    li {
+      background: #f9f9f9;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #3498db;
+    }
+    .delete-btn {
+      background-color: #e74c3c;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h2>My daily work</h2>
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Type new work...">
+      <button onclick="addTask()">Add</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let kameList = JSON.parse(localStorage.getItem("sakshiTasks")) || [];
+
+    function renderTasks() {
+      let ul = document.getElementById("taskList");
+      ul.innerHTML = "";
+
+      kameList.forEach(function(kam, index) {
+        let li = document.createElement("li");
+        li.innerHTML = '<span>' + kam + '</span> <button class="delete-btn" onclick="deleteTask(' + index + ')">Delete</button>';
+        ul.appendChild(li);
+      });
+    }
+
+    function addTask() {
+      let input = document.getElementById("taskInput");
+      let taskText = input.value.trim();
+
+      if (taskText === "") {
+        alert("Please type any work!");
+        return;
+      }
+
+      kameList.push(taskText);
+      localStorage.setItem("sakshiTasks", JSON.stringify(kameList));
+      input.value = "";
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      kameList.splice(index, 1);
+      localStorage.setItem("sakshiTasks", JSON.stringify(kameList));
+      renderTasks();
+    }
+
+    renderTasks();
+  </script>
+
+</body>
+</html>
